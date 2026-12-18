@@ -20,11 +20,18 @@ from adafruit_maptiles.map_view import MapView
 CENTRE = (40.7128, -74.0060)  # (lat, lon)
 ZOOM = 12
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 spi = board.SPI()
 display = adafruit_ili9341.ILI9341(
     fourwire.FourWire(spi, command=board.D9, chip_select=board.D10), width=320, height=240
 )
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 display.auto_refresh = False
 
 # Name your program in the User-Agent: the OpenStreetMap tile servers ask for it.
